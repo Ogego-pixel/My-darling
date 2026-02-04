@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mueni ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Floating Hearts */
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 20px;
+            animation: float 5s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        #main-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            width: 85%;
+            max-width: 400px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        h1 { color: #ff4d6d; font-size: 1.8rem; margin-bottom: 30px; line-height: 1.4; }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #noBtn {
+            background: white;
+            color: #ff4d6d;
+            border: 2px solid #ff4d6d;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* Slideshow Overlay */
+        #celebration {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffdae0;
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .media-box {
+            width: 85%;
+            height: 65%;
+            background: white;
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .content { max-width: 100%; max-height: 100%; display: none; border-radius: 10px; }
+        .active { display: block; animation: scaleUp 0.8s ease; }
+
+        @keyframes scaleUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        h2 { color: #d63384; margin-top: 20px; font-family: 'Dancing Script', cursive; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="main-card">
+        <h1 id="headline">Mueni, will you be my Valentine? 🌹</h1>
+        <div class="btn-container">
+            <button id="yesBtn" onclick="startCelebration()">YES! ❤️</button>
+            <button id="noBtn" onclick="handleNo()">No</button>
+        </div>
+    </div>
+
+    <div id="celebration">
+        <h2>I love you, Mueni! ❤️</h2>
+        <div class="media-box">
+            <img src="photo1.jpg" class="content active">
+            <img src="photo2.jpg" class="content">
+            <img src="photo3.jpg" class="content">
+            <video id="myVideo" class="content" loop muted playsinline>
+                <source src="video.mp4" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // 1. Generate Floating Hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 400);
+
+        // 2. No Button Logic
+        const phrases = [
+            "Are you sure, Mueni?",
+            "Ntakubaiya Ice cream",
+            "Really? Think again! 🥺",
+            "But we're so cute together!",
+            "I'll give you all my fries...",
+            "Don't be like that! lol",
+            "Is that your final answer?",
+            "You're breaking my heart 💔",
+            "I'm gonna keep asking!",
+            "Just click the big one...",
+            "Aky kababy kakwa",
+            "Error: 'No' option not found."
+        ];
+
+        let clickCount = 0;
+
+        function handleNo() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const headline = document.getElementById('headline');
+
+            // Change Text
+            headline.innerText = phrases[Math.min(clickCount, phrases.length - 1)];
+
+            // Grow Yes, Shrink No
+            let yesScale = 1 + (clickCount * 0.4);
+            yesBtn.style.transform = `scale(${yesScale})`;
+            
+            let noScale = 1 - (clickCount * 0.1);
+            noBtn.style.transform = `scale(${Math.max(noScale, 0.4)})`;
+
+            // Haptic Feedback
+            if (navigator.vibrate) navigator.vibrate(40);
+            
+            clickCount++;
+        }
+
+        // 3. Yes Button Logic
+        function startCelebration() {
+            // Play Music
+            const music = document.getElementById('bgMusic');
+            music.play().catch(e => console.log("Audio needs user interaction first"));
+
+            // Fireworks
+            const end = Date.now() + (10 * 1000);
+            const colors = ['#ff4d6d', '#ffffff', '#ffafbd'];
+
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            // Show Slideshow
+            document.getElementById('celebration').style.display = 'flex';
+            runSlideshow();
+        }
+
+        // 4. Slideshow Logic
+        function runSlideshow() {
+            const elements = document.querySelectorAll('.content');
+            let currentIndex = 0;
+
+            setInterval(() => {
+                elements[currentIndex].classList.remove('active');
+                if (elements[currentIndex].tagName === 'VIDEO') elements[currentIndex].pause();
+
+                currentIndex = (currentIndex + 1) % elements.length;
+                
+                elements[currentIndex].classList.add('active');
+                if (elements[currentIndex].tagName === 'VIDEO') elements[currentIndex].play();
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
